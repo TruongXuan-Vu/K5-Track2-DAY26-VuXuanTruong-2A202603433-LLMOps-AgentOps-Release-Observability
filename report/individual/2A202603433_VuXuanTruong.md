@@ -13,9 +13,9 @@
 
 ## 2. CP1 — Trace agent ADK
 
-- **Example 1** (span tool): agent `hello_agent` gọi tool `say_hello`, in ra `Hello Langfuse 👋`. Ảnh: `submission/evidence/cp1-trace-example1.png` (trace id: *(điền từ ảnh)*).
-- **Example 2** (`hello-agent-request`): trace có tags `google-adk`, `cookbook` và metadata `example=named-trace`. Ảnh: `submission/evidence/cp1-trace-named.png`.
-- **Example 3** (`research-pipeline`): 2 span riêng `researcher` và `writer`, mỗi span có token usage; `writer` tóm tắt đúng nội dung `researcher` trả về (đọc qua session state `research_notes`). Ảnh: `submission/evidence/cp1-trace-pipeline.png`.
+- **Example 1** (span tool): agent `hello_agent` gọi tool `say_hello`, in ra `Hello Langfuse 👋`. Trace id: **`ab08ea37bcfe9756a00dd344cee10bf5`**. Ảnh: `submission/evidence/cp1-trace-example1.png`.
+- **Example 2** (`hello-agent-request`): trace id **`acb39b4063dab86c28850879be8dc570`**, có tags `google-adk`, `cookbook` và metadata `example=named-trace`. Ảnh: `submission/evidence/cp1-trace-named.png`.
+- **Example 3** (`research-pipeline`): trace id **`fbdf179cc5992d203f5547cb8f49525d`**, 2 span riêng `researcher` và `writer`, mỗi span có token usage; `writer` tóm tắt đúng nội dung `researcher` trả về (đọc qua session state `research_notes`). Ảnh: `submission/evidence/cp1-trace-pipeline.png`.
 - **Example 4** (score): trace `adk-request` mang score `user-feedback = 1` (NUMERIC, comment "The answer was helpful."). Trace id: **`a2170494cc59dd80be27c37c31df48b6`**. Ảnh: `submission/evidence/cp1-trace-score.png`.
 - **Vì sao Example 2 phải dùng `run_async()`:** `propagate_attributes(...)` gắn tên/tag/metadata vào **OTel context của task hiện tại**. `runner.run()` là generator đồng bộ, nó chặn thread và ADK chạy phần async bên trong một event loop/context khác, nên context do `propagate_attributes` đặt không được kế thừa xuống các span con — trace sinh ra mất tên/tag/metadata. `runner.run_async()` được `await` ngay trong cùng context, nên các span ADK tạo ra là con của context đó và nhận đủ attributes. Bằng chứng quan sát được: trace Example 1 (dùng `run()`) không có tag/metadata, còn `hello-agent-request` (dùng `run_async()`) hiện đủ `google-adk`, `cookbook`, `example=named-trace`.
 
