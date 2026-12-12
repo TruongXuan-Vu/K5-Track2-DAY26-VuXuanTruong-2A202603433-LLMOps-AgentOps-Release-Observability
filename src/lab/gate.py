@@ -59,5 +59,54 @@ def decide(baseline: dict, candidate: dict, policy: dict) -> dict:
     Lưu ý: "score_drop" so với baseline chứ không so với một ngưỡng tuyệt đối, để bắt được trường hợp
     "tụt vài điểm nhưng vẫn trên ngưỡng" (slide §3, eval gate trong thực tế).
     """
-    # TODO CP3: hoàn thành hàm này. Dùng hàm check() ở trên để tạo từng check.
-    raise NotImplementedError("TODO CP3: decide")
+    # ---- 1. Bằng chứng: kiểm cho cả baseline và candidate ----
+    reasons: list[str] = []
+    enough_evidence = True
+
+    for label, m in (("baseline", baseline), ("candidate", candidate)):
+        if not isinstance(m, dict):
+            reasons.append(f"{label}: thiếu toàn bộ metrics")
+            enough_evidence = False
+            continue
+        missing = [k for k in REQUIRED_METRICS if k not in m or m[k] is None]
+        if missing:
+            reasons.append(f"{label}: thiếu metric {', '.join(missing)}")
+            enough_evidence = False
+        n = m.get("n")
+        if n is not None and n < policy["min_samples"]:
+            reasons.append(f"{label}: n={n} < min_samples={policy['min_samples']}")
+            enough_evidence = False
+        coverage = m.get("judge_coverage")
+        if coverage is not None and coverage < policy["min_judge_coverage"]:
+            reasons.append(f"{label}: judge_coverage={coverage} < min_judge_coverage={policy['min_judge_coverage']}")
+            enough_evidence = False
+
+    # Cần baseline > 0 mới tính được tỉ lệ.
+    for key in ("p95_latency_ms", "cost_per_item_usd"):
+        value = baseline.get(key) if isinstance(baseline, dict) else None
+        if value is not None and not value > 0:
+            reasons.append(f"baseline: {key}={value} phải > 0 để tính tỉ lệ")
+            enough_evidence = False
+
+    if not enough_evidence:
+        return {"decision": "INCONCLUSIVE", "policy_version": policy["policy_version"],
+                "checks": [], "reasons": reasons}
+
+    # ---- 2. Đủ bằng chứng: tính đủ cả 5 check ----
+    absolute, relative = policy["absolute"], policy["relative"]
+    checks = [
+        check("json_valid_rate", candidate["json_valid_rate"], ">=", absolute["json_valid_rate_min"]),
+        check("tool_error_rate", candidate["tool_error_rate"], "<=", absolute["tool_error_rate_max"]),
+        check("score_drop", baseline["score"] - candidate["score"], "<=", relative["score_drop_max"]),
+        check("p95_latency_ratio", candidate["p95_latency_ms"] / baseline["p95_latency_ms"], "<=",
+              relative["p95_latency_ratio_max"]),
+        check("cost_ratio", candidate["cost_per_item_usd"] / baseline["cost_per_item_usd"], "<=",
+              relative["cost_ratio_max"]),
+    ]
+
+    # ---- 3. Kết luận ----
+    failed = [c for c in checks if not c["ok"]]
+    for c in failed:
+        reasons.append(f"{c['name']}={c['value']} không đạt {c['op']} {c['threshold']}")
+    decision = "FAIL" if failed else "PASS"
+    return {"decision": decision, "policy_version": policy["policy_version"], "checks": checks, "reasons": reasons}
