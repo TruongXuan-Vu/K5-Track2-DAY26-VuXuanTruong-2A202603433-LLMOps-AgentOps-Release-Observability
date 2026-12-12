@@ -18,6 +18,15 @@
       "commit_message": "v2: thêm luật priority P1/P2/P3, luật escalate và ví dụ; nhắm field yếu priority (60%) và escalate (55%) của v1",
       "created_at": "2026-12-12T09:34:46+00:00",
       "langfuse_version": 5
+    },
+    {
+      "version": 3,
+      "digest": "sha256:1958d97d7c676901",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-mini",
+      "commit_message": "Câu trả lời tự nhiên, bớt máy móc cho đội CSKH",
+      "created_at": "2026-12-12T09:35:45+00:00",
+      "langfuse_version": 6
     }
   ],
   "labels": {
@@ -37,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T09:34:52+00:00",
       "reason": "rel-3f27d28395: gate PASS"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T09:35:52+00:00",
+      "reason": "rel-34c12f3267: override emergency-promotion-v1 (INC-2612-001)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T09:36:03+00:00",
+      "reason": "rollback: Hotfix v3 gay tut score 13.3 diem (88.3% -> 75.0%), rollback ve v2 da qua gate (INC-2612-001)"
     }
   ]
 }
