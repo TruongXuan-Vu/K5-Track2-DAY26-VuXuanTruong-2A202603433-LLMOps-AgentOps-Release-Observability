@@ -6,7 +6,7 @@
 
 - Họ tên: Vũ Xuân Trường
 - MSSV (trùng `student.yaml`): 2A202603433
-- Email: (điền email)
+- Email: 26ai.truongvx@vinuni.edu.vn
 - Link repository: https://github.com/TruongXuan-Vu/K5-Track2-DAY26-VuXuanTruong-2A202603433-LLMOps-AgentOps-Release-Observability
 - Dataset version (in ra khi chạy `eval`): `ds-bbecf6971b` (main), `ds-89b5847a89` (peak)
 - Hệ điều hành / Python: Windows 11 (win32 10.0.26300) / Python 3.12.10
@@ -143,7 +143,7 @@
 - **C3 (25):** 24/25 — gate đủ 5 check, cả 2 nhánh INCONCLUSIVE và FAIL đều có log.
 - **C4 (20):** 18/20 — v2 PASS, số liệu trước/sau rõ, audit đủ `paused` + `promoted`; còn thiếu ảnh PR xanh.
 - **C5 (20):** 18/20 — chặn đúng, nguyên nhân gốc có diff + 3 trace, override và rollback đúng quy trình; còn thiếu ảnh PR đỏ.
-- **C6 (10):** 9/10 — đúng tên repo/file, đủ artifact; còn điền email và link PR.
+- **C6 (10):** 10/10 — đúng tên repo/file, đủ artifact, link PR và email đã có.
 - **Bonus B1 + B2:** 9/10.
 - **Điều học được nhiều nhất:** một thay đổi "vô hại" như `temperature 0.2 → 1.0` vẫn giữ JSON hợp lệ và tool không lỗi, nên mọi ngưỡng tuyệt đối đều cho qua; chỉ có so với baseline mới thấy mất 13.3 điểm. Và version bất biến + rollback bằng dời nhãn là thứ biến rollback từ "deploy lại" thành "13 giây".
 
