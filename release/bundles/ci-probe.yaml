@@ -1,0 +1,13 @@
+name: ci-probe
+description: probe
+commit_message: probe
+model: logix-mini
+params:
+  temperature: 0.2
+  max_tokens: 256
+prompt: |- 
+  Tra loi JSON.
+tools:
+  - name: lookup_order
+    parameters:
+      order_id: string
