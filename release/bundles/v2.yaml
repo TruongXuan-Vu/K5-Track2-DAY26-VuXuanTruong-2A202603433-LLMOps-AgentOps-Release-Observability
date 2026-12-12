@@ -1,3 +1,4 @@
+# v2 candidate - PR cp4 (chi thay doi comment, digest khong doi)
 name: logix-ops-triage
 description: Trợ lý phân loại ticket vận hành LogiX-VN — v2 bổ sung luật priority và escalate.
 commit_message: "v2: thêm luật priority P1/P2/P3, luật escalate và ví dụ; nhắm field yếu priority (60%) và escalate (55%) của v1"
